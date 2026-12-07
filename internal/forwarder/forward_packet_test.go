@@ -100,7 +100,7 @@ func TestForward_Outbound_Known(t *testing.T) {
 	readLen := uint32(len(pkt))
 	copy(pkt, basePacket)
 
-	key := interceptor.MakeSocketProgramKey(pkt[12:16], srcPort, pkt[16:20], 2323)
+	key := interceptor.MakeSocketProgramKey(net.IP(pkt[12:16]).String(), srcPort, net.IP(pkt[16:20]).String(), 2323)
 
 	interceptor.SocketProgramMap.Store(key, "example.exe")
 	t.Cleanup(
@@ -185,7 +185,7 @@ func BenchmarkForward_Outbound_Known_RealSend(b *testing.B) {
 	copy(pkt, basePacket)
 	readLen := uint32(len(pkt))
 
-	key := interceptor.MakeSocketProgramKey(pkt[12:16], 10985, pkt[16:20], 2323)
+	key := interceptor.MakeSocketProgramKey(net.IP(pkt[12:16]).String(), 10985, net.IP(pkt[16:20]).String(), 2323)
 	interceptor.SocketProgramMap.Store(key, "example.exe")
 	b.Cleanup(
 		func() {
@@ -212,7 +212,7 @@ func BenchmarkForward_Outbound_Known_NoopSend(b *testing.B) {
 	copy(pkt, basePacket)
 	readLen := uint32(len(pkt))
 
-	key := interceptor.MakeSocketProgramKey(pkt[12:16], 10985, pkt[16:20], 2323)
+	key := interceptor.MakeSocketProgramKey(net.IP(pkt[12:16]).String(), 10985, net.IP(pkt[16:20]).String(), 2323)
 	interceptor.SocketProgramMap.Store(key, "example.exe")
 	b.Cleanup(
 		func() {
