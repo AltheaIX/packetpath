@@ -1,6 +1,7 @@
 package forwarder
 
 import (
+	"errors"
 	"log"
 	"packetpath/internal/config"
 
