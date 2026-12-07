@@ -21,6 +21,14 @@ type PacketContext struct {
 	Cfg          config.Config
 }
 
+func sendPacket(conn *godivert.Divert, pkt []byte, addr *godivert.Address) (uint32, error) {
+	if conn == nil {
+		return uint32(len(pkt)), nil
+	}
+
+	return conn.Send(pkt, addr)
+}
+
 func processOutbound(
 	ctx *PacketContext,
 ) {
@@ -35,7 +43,7 @@ func processOutbound(
 
 	socketKey := interceptor.MakeSocketProgramKey(srcIPStr, srcPort, dstIPStr, dstPort)
 	if interceptor.ResolveProgramName(socketKey) == "unknown" {
-		ctx.Conn.Send(ctx.Packet[:ctx.ReadLen], ctx.Addr)
+		sendPacket(ctx.Conn, ctx.Packet[:ctx.ReadLen], ctx.Addr)
 		return
 	}
 
@@ -61,7 +69,7 @@ func processOutbound(
 		)
 
 		if err != nil {
-			ctx.Conn.Send(ctx.Packet[:ctx.ReadLen], ctx.Addr)
+			sendPacket(ctx.Conn, ctx.Packet[:ctx.ReadLen], ctx.Addr)
 			return
 		}
 
@@ -86,7 +94,7 @@ func processOutbound(
 	ctx.Addr.SetTCPChecksum(false)
 	ctx.Addr.SetIPChecksum(false)
 
-	ctx.Conn.Send(ctx.Packet[:newLen], ctx.Addr)
+	sendPacket(ctx.Conn, ctx.Packet[:newLen], ctx.Addr)
 }
 
 func processInbound(

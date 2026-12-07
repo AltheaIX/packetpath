@@ -1,10 +1,12 @@
 package interceptor
 
 import (
+	"errors"
 	"log"
 	"packetpath/internal/config"
 
 	"github.com/one-api/godivert"
+	"golang.org/x/sys/windows"
 )
 
 func StartInterceptor(cfg config.Config) {
@@ -16,6 +18,10 @@ func StartInterceptor(cfg config.Config) {
 	)
 
 	if err != nil {
+		if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+			log.Fatal("Please run the program as administrator.")
+			return
+		}
 		log.Fatal(err)
 	}
 
